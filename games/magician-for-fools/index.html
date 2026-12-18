@@ -27,11 +27,16 @@ body.playing header,body.playing footer{display:none}
 #tabletop{position:fixed;inset:0;pointer-events:none;--paper:#fff5dd;--ink:#292335}
 #tabletop button{box-shadow:0 3px 9px #1f112733;font-weight:600}
 #tabletop button:focus-visible{outline:3px solid #ffc35c}
-#speech{position:absolute;top:4%;left:3%;width:min(32vw,435px);background:#fffaf1;color:var(--ink);padding:16px 20px;border:2px solid #302738;border-radius:23px 23px 23px 7px;box-shadow:0 5px 0 #30273822;font-size:clamp(14px,1.25vw,18px);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
-#speech b{font-size:.8em;color:#973450;letter-spacing:.08em}
-#speech p{margin:5px 0 0;font-weight:700}
-#speech span{display:block;font-size:.92em;margin-top:5px}
-#leader{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 1px 1px #21142388)}
+#speech{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);width:min(78vw,680px);padding:18px 44px 21px;color:var(--ink);font-size:clamp(16px,1.35vw,21px);text-align:center;line-height:1.48;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+#speech b{font-size:.77em;color:#92314c;letter-spacing:.08em}
+#speech p{margin:3px 0 0;font-weight:700}
+#speech span{display:block;font-size:.94em;margin-top:5px}
+#speech span:empty{display:none}
+#tabletop[data-phase=welcome] #speech{width:min(80vw,540px);bottom:28%}
+#tabletop[data-phase=result] #speech{bottom:max(34%,180px)}
+#leader{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(1px 4px 0 #241b2852)}
+#leader line{filter:drop-shadow(0 1px 1px #302738)}
+#leader path{stroke-linejoin:round;stroke-width:clamp(2px,.22vw,3.5px);stroke:#231c2b;fill:#fffcf3}
 body:not(.playing) #tray{bottom:15%}#tray{position:absolute;width:min(94%,765px);bottom:4%;left:50%;transform:translateX(-50%);text-align:center}
 #tabletop .gold{background:linear-gradient(#ffe8ad,#edbf71);border-color:#ffe3ab;color:#312335;padding:13px 28px;font-size:clamp(14px,1.25vw,18px)}
 #tabletop .gold:hover{filter:brightness(1.1)}
@@ -47,20 +52,30 @@ body:not(.playing) #tray{bottom:15%}#tray{position:absolute;width:min(94%,765px)
 #tray{transform:none;translate:-50% 0}
 #tabletop:has(.on-table) #tray{translate:none;left:0;width:100%}
 @media(max-aspect-ratio:1/1){
- #speech{width:94%;top:7%;padding:10px 14px;font-size:14px;line-height:1.4}
+ #speech,#tabletop[data-phase=welcome] #speech{width:93%;padding:15px 26px 18px;font-size:clamp(14px,3.9vw,18px);line-height:1.42}
+ #speech{bottom:15%}
+ #tabletop[data-phase=welcome] #speech{bottom:27%}
  body:not(.playing) header div{visibility:hidden}
  body:not(.playing):has(#tabletop[hidden]) header div{visibility:visible}
- body:not(.playing) #speech{top:12%}
 }
 @media(max-height:580px){
- #speech{width:min(36%,400px);padding:9px 13px;font-size:13px;line-height:1.35}
+ #speech{width:min(90vw,620px);padding:11px 26px 13px;font-size:14px;line-height:1.34}
+ #speech b{font-size:11px}
+ #speech span{margin-top:3px}
  #tray{bottom:2%}
  #tabletop .gold{padding:9px 15px}
+ #tabletop[data-phase=result] #speech{bottom:155px}
 }
-@media(max-height:410px){#speech{width:43%;font-size:12px}}
+@media(max-height:410px){
+ #speech{font-size:13px}
+ #speech b{display:none}
+ #tabletop[data-phase=result] #speech{bottom:137px}
+ #sheet{padding:6px 12px}
+}
+#tabletop[data-phase] #speech.above{bottom:auto;top:max(60px,12%)}
 </style>
 <section id="tabletop" hidden>
-<svg id="leader" style="pointer-events:none" aria-hidden="true"><path stroke="#302738" stroke-width="2" fill="#fffaf1"/></svg>
+<svg id="leader" style="pointer-events:none" aria-hidden="true"><line stroke="#ffedc3" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/><path/></svg>
 <div id="speech" role="status" aria-live="polite"><b>♠　장미 신사</b><p></p><span></span></div>
 <div id="tray">
 <div id="sheet" hidden><div id="meta"><span></span><span></span></div><div id="sentence" lang="en"></div></div>

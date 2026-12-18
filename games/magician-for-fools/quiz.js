@@ -2,14 +2,15 @@ import * as T from 'three'
 import { questions } from './questions.js'
 import { round } from './round.js'
 import { deck } from './cards.js'
+import { questionAt, answersAt, settledAt } from './reveal.js'
 import { magic } from './magic.js'
 
 export function quiz(scene,host,player,camera,canvas,aim){
  const $=s=>document.querySelector(s)
- const ui=$('#tabletop'),bubble=$('#speech'),line=$('#leader path')
+ const ui=$('#tabletop'),bubble=$('#speech'),line=$('#leader path'),guide=$('#leader line')
  const tray=$('#sheet'),choices=$('#choices'),actions=$('#advance')
  const effects=magic(scene,host)
- const cards=deck(scene,host.root.getObjectByName('hand1'),camera)
+ const cards=deck(scene,camera)
  const arms=[0,1].map(i=>player.root.getObjectByName('shoulder'+i))
  let press,reading=0
  canvas.addEventListener('pointerdown',e=>{press=[e.clientX,e.clientY]})
@@ -74,6 +75,7 @@ export function quiz(scene,host,player,camera,canvas,aim){
  }
  function show(){
   step('question')
+  aim(-.775)
   meta()
   const q=game.current
   $('#sentence').textContent=q.sentence
@@ -148,35 +150,62 @@ export function quiz(scene,host,player,camera,canvas,aim){
   host.head.localToWorld(mouth.set(0,-.118,.299)).project(camera)
   const x=T.MathUtils.clamp((mouth.x+1)*innerWidth/2,3,innerWidth-3)
   const y=T.MathUtils.clamp((1-mouth.y)*innerHeight/2,3,innerHeight-3)
+  // Move above his face when the player looks up. Use separate thresholds
+  // so a slight motion at the boundary never makes the bubble flicker.
+  const above=bubble.classList.contains('above')
+  const flip=y>innerHeight*(above ? .54 : .59)
+  if(above!==flip)bubble.classList.toggle('above',flip)
   const r=bubble.getBoundingClientRect()
-  const sx=T.MathUtils.clamp(x,r.left+23,r.right-23)
-  const sy=T.MathUtils.clamp(y,r.top+19,r.bottom-19)
-  // Stop just short of his cheek. Off-screen dialogue points to the edge.
-  const distance=Math.hypot(x-sx,y-sy)
-  const inset=mouth.y>1||mouth.y< -1||Math.abs(mouth.x)>1 ? 0 :
-   Math.min(innerHeight*.115,distance*.46)
-  const endX=x+(sx-x)*inset/Math.max(1,distance)
-  const endY=y+(sy-y)*inset/Math.max(1,distance)
-  const scale=10/Math.max(1,Math.hypot(x-sx,y-sy))
-  const dx=(y-sy)*scale,dy=(sx-x)*scale
-  line.setAttribute('d',`M${sx-dx} ${sy-dy} L${endX} ${endY} L${sx+dx} ${sy+dy}`)
+  // The outline and curved tail form one closed path, with no seam at the base.
+  const {left:L,right:R,top:U,bottom:B,width:w,height:h}=r
+  const rx=Math.min(.16*w,.83*h),bend=h*.48
+  const base=L+w*.355
+  const half=Math.min(19,w*.04)
+  const edge=flip?B:U
+  const distance=Math.max(1,Math.hypot(x-base,y-edge))
+  const offscreen=Math.abs(mouth.x)>1||Math.abs(mouth.y)>1
+  const inset=offscreen?0:Math.min(innerHeight*.079,distance*.48)
+  const length=Math.min(distance-inset,innerHeight*.21)
+  const tipX=base+(x-base)*length/distance
+  const tipY=edge+(y-edge)*length/distance
+  const curve=base+(tipX-base)*.22
+  const mid=edge+(tipY-edge)*.59
+  const side=flip?-half:half
+  const tail=`L${base-side} ${edge} Q${curve} ${mid} ${tipX} ${tipY} Q${curve+side} ${mid} ${base+side} ${edge}`
+  guide.style.display=offscreen?'':'none'
+  if(offscreen){
+   guide.setAttribute('x1',tipX)
+   guide.setAttribute('y1',tipY)
+   guide.setAttribute('x2',x)
+   guide.setAttribute('y2',y)
+  }
+  line.setAttribute('d',`M${L+rx} ${U} ${flip?'':tail} L${R-rx} ${U}
+   C${R-rx*.26} ${U} ${R} ${U+bend*.31} ${R} ${U+bend}
+   C${R} ${B-bend*.34} ${R-rx*.28} ${B} ${R-rx} ${B}
+   ${flip?tail:''} L${L+rx} ${B} C${L+rx*.26} ${B} ${L} ${B-bend*.31} ${L} ${B-bend}
+   C${L} ${U+bend*.34} ${L+rx*.28} ${U} ${L+rx} ${U} Z`)
  }
  function update(dt){
   if(ui.hidden)return
   time+=dt
-  const target=phase==='question'?1:phase==='deal'?T.MathUtils.smoothstep(time,.4,1.5):0
+  const target=phase==='question'?1:phase==='deal'?T.MathUtils.smoothstep(time,answersAt-.06,settledAt):0
   reading=T.MathUtils.lerp(reading,target,1-Math.exp(-dt*7))
   const spread=phase==='welcome'?0:phase==='deal'?T.MathUtils.smoothstep(time,0,.55):1
   arms.forEach((arm,i)=>{
    const k=i*2-1
    arm.rotation.set(-1.106-.144*spread,k*.24*spread,k*(.14+.2*spread))
   })
-  if(phase==='deal'&&time>=1.63)show()
+  if(phase==='deal'&&time>=settledAt)show()
   if(phase==='gift'&&time>=5.4)actions.replaceChildren()
   if(phase==='gift'&&time>=6.1)advance()
-  if(phase==='deal'&&time>.38)aim(-.775)
+  if(phase==='deal'){
+   // Keep the hand in frame through the second flick, then focus on the choices.
+   const follow=T.MathUtils.smoothstep(time,.14,questionAt)
+   const settle=T.MathUtils.smoothstep(time,answersAt,settledAt-.05)
+   aim(-.29-.27*follow-.215*settle)
+  }
   effects.update(camera,phase==='paused'?'gift':phase,phase==='paused'?2:time,camera.aspect<1)
-  cards.update(phase==='deal'?time:2)
+  cards.update(phase==='deal'?time:settledAt)
   point()
  }
  return {welcome,update,get dealing(){return phase==='deal'},

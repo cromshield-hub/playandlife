@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { questionAt, answersAt } from './reveal.js'
 
 const {sin,cos,PI}=Math
 const {smoothstep}=T.MathUtils
@@ -40,11 +41,16 @@ export function magic(scene,host){
  function update(camera,phase,t,portrait){
   const deal=phase==='deal'
   const gift=phase==='gift'
-  const sweep=deal?smoothstep(t,0,.61)-smoothstep(t,.69,1.57):0
-  const open=phase==='welcome'?0:deal?smoothstep(t,.7,1.56):1
-  arm.rotation.set(-1.106-.53*sweep-.176*open,-.77*sweep+.29*open,.14-.29*sweep+.25*open)
-  wrist.rotation.set(.16-.35*sweep,0,sweep*.48)
-  host.head.rotation.x+=sweep*.28
+  // Sweep across the felt and back. Each wrist flick ends on a reveal.
+  const stroke=at=>smoothstep(t,at-.27,at)-smoothstep(t,at,at+.2)
+  const first=deal?stroke(questionAt):0, second=deal?stroke(answersAt):0
+  const sweep=first+second
+  const cross=deal?smoothstep(t,questionAt-.31,questionAt+.055)
+   -smoothstep(t,answersAt-.31,answersAt+.055):0
+  const open=phase==='welcome'?0:deal?smoothstep(t,0,.2):1
+  arm.rotation.set(-1.106-.176*open-.16*sweep,-.38*cross+.29*open,.14+.25*open-.88*cross)
+  wrist.rotation.set(.16-.28*sweep,.14*cross,.58*(first-second))
+  host.head.rotation.x+=.21*cross+.09*sweep
   if(!deal&&!gift)return
   if(gift){
    const reach=smoothstep(t,0,.62)-smoothstep(t,1,1.88)
