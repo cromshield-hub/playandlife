@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>안암동의 장미 신사 · Play & Life</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#12141a;color:#fff4df;font:16px system-ui,sans-serif;min-height:100svh;display:grid;place-items:center}
+main{width:min(92vw,1040px)}header,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:18px}h1{font-size:clamp(21px,4vw,32px);letter-spacing:-.04em;margin:0}
+small{color:#dab681;letter-spacing:.15em;font-size:12px}canvas{width:100%;height:min(65svh,64vw);min-height:260px;border-radius:14px;display:block;background:#202431}
+footer{margin:18px 0}output{margin-right:auto;font-size:14px;color:#cfced3}button{border:1px solid #665e55;color:inherit;background:#29272b;font:inherit;cursor:pointer;border-radius:32px;padding:11px 23px}
+button:hover,button:focus-visible{background:#ffdeaa;color:#18151b}
+@media(max-width:550px){output{width:100%}button{flex:1}header{align-items:start;flex-direction:column}}
+</style>
+<main>
+<header><h1>안암동의 장미 신사</h1><small>PLAY &amp; LIFE　/　STAGE CHECK</small></header>
+<canvas aria-label="안암동 옥탑에 선 장미 신사"></canvas>
+<footer><output>무대를 준비하고 있어요</output>
+<button data-clip="wave" disabled>손 인사</button><button data-clip="wink" disabled>윙크</button></footer>
+</main>
+<script type="module" src="./game.js"></script>
+</html>

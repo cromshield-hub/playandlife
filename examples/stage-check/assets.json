@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "revision": "e2fdcd3c182007ad6a940fc7f2ee71027518c4d1",
+  "assets": [
+    { "id": "anam-2003" },
+    { "id": "rose-v1-lee", "clips": ["wave", "wink"] }
+  ]
+}
