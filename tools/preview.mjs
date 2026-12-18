@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { assemble } from './build.mjs'
 
 const dir = await assemble(process.argv.slice(2))
-const port = Number(process.env.PORT || 5275)
+const port = Number(process.env.PORT || (process.argv[2]?.startsWith('games/') ? 5276 : 5275))
 const types = { 'index.html': 'text/html; charset=utf-8', 'game.js': 'text/javascript', 'THREE-LICENSE.txt': 'text/plain' }
 createServer(async (req, res) => {
   const path = req.url.split('?')[0].slice(1) || 'index.html'

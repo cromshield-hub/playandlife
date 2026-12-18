@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "revision": "41f02376c0cbc75d0056246d851cba92f250a040",
+  "assets": [
+    {"id":"woojung-205"},
+    {"id":"magic-table-v1"},
+    {"id":"na-radio-v1"},
+    {"id":"rose-v1-lee","clips":["blink"]}
+  ]
+}
