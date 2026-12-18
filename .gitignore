@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.preview/
+.build/
+.env*
+*.blend*
+*.glb
+*.sqlite*
+.DS_Store
